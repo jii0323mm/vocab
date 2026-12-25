@@ -1,9 +1,10 @@
 /* 單字本 service worker：App 本身離線可開；後台、查字、輸入建議、發音一律走網路 */
-const VERSION = 'vocab-v10';
+const VERSION = 'vocab-v11';
 const SHELL = [
   './',
   './index.html',
   './grammar.json',
+  './toeic.json',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

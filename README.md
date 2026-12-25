@@ -25,7 +25,12 @@
 
 內容寫在 `tools/grammar.txt`，改完跑 `python3 tools/build_grammar.py` 產生 `grammar.json`。
 加題目請加在該主題最後面（進度用「主題代號-第幾題」記錄）。
-每個人的作答進度存在後台 `Users` 分頁的 `grammar` 欄。
+## 多益題型
+
+題庫寫在 `tools/toeic.txt`，改完跑 `python3 tools/build_toeic.py` 產生 `toeic.json`。題目全部自編。
+每種題型各有一個程度分數（1～3，代號 `lv題型-1`），第一次作答才會調整，出題挑最接近程度的。
+
+每個人的文法和多益作答進度存在後台 `Users` 分頁的 `grammar` 欄。
 
 ## 改後台
 
