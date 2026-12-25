@@ -1257,7 +1257,7 @@ function renderTopic(v){
       <button class="iconbtn" data-s="${i}" aria-label="唸出這句">♪</button></div>`).join('')}</div>
     ${quiz ? '' : `<button class="btn primary gnext" id="gstart">開始考題（${t.qs.length} 題）</button>`}`;
   $('#gb').onclick = () => gGo(quiz || { page: 'home' });
-  v.querySelectorAll('[data-s]').forEach(b => b.onclick = () => speak(t.ex[b.dataset.s][0]));
+  v.querySelectorAll('[data-s]').forEach(b => b.onclick = () => ttsSpeak(t.ex[b.dataset.s][0]));   // 整句沒有真人錄音，直接用裝置的美式聲音
   if(!quiz) $('#gstart').onclick = () => startQuiz(topicIds(t), { page: 'topic', id: t.id });
 }
 
