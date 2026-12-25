@@ -277,6 +277,9 @@ details.gu>.in{padding:0 0 4px}
 .gq{font-family:var(--serif);font-size:22px;line-height:1.5;font-weight:600;margin:8px 0 20px}
 .gq u{text-decoration:none;display:inline-block;min-width:56px;border-bottom:2px solid var(--ink);line-height:1.1;margin:0 2px}
 .gopt{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 15px;margin-bottom:9px;font-size:16.5px;color:var(--ink)}
+.gopt{cursor:pointer;-webkit-user-select:text;user-select:text}
+.gopt[aria-disabled]{cursor:default}
+#seladd{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:75;background:var(--ink);color:var(--paper);border:0;border-radius:14px;padding:13px 20px;font-size:15.5px;font-weight:600;max-width:calc(100vw - 32px);width:max-content;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.2);-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .gopt.ok{background:#E3F6EC;border-color:#5DBB91;font-weight:600}
 .gopt.bad{background:#FFECE9;border-color:var(--coral)}
 .gopt.dim{opacity:.5}
@@ -400,6 +403,7 @@ details.gu>.in{padding:0 0 4px}
 </div>
 
 <div class="sheet" id="sheet" hidden><div class="sheetin" id="sheetin" role="dialog" aria-modal="true"></div></div>
+<button type="button" id="seladd" hidden></button>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -662,13 +666,13 @@ $('#listbody').addEventListener('click', e => {
 });
 
 /* ---------- 加字（先放進清單，背景查詢） ---------- */
-function addWord(raw){
+function addWord(raw, quiet){   // quiet：在別的畫面選字加入，不打開字卡、不打斷
   const term = raw.trim().replace(/\s+/g, ' ');
   if(!term) return;
   const dup = words.find(w => w.term.toLowerCase() === term.toLowerCase());
   if(dup){
     if(dup.pending){ toast('「' + term + '」還在查詢中'); return; }
-    toast(dup.queued ? '「' + term + '」已經在待查清單裡' : '這個字已經在單字本裡了，會早一點再考你'); openWord(dup.id);
+    toast(dup.queued ? '「' + term + '」已經在待查清單裡' : '這個字已經在單字本裡了，會早一點再考你'); if(!quiet) openWord(dup.id);
     // 又查一次＝還不熟：後台會把這張卡往回一格
     if(live(dup)) api('add', { term: dup.term, goal: settings.goal }).then(r => { if(r.word){ replaceWord(r.word); if(sheetWord && sheetWord.id === r.word.id) renderSheet(); } }).catch(() => {});
     return;
@@ -687,7 +691,7 @@ function addWord(raw){
     saveCache(); renderAll();
     if(sheetWord && sheetWord.id === tmp.id) openWord(r.word.id);
     const conv = r.word.term.toLowerCase() !== term.toLowerCase();
-    if(r.duplicate){ replaceWord(r.word); renderAll(); toast((conv ? '「' + term + '」是 ' + r.word.term + '，已經在單字本裡了' : '這個字已經在單字本裡了') + '，會早一點再考你'); openWord(r.word.id); }
+    if(r.duplicate){ replaceWord(r.word); renderAll(); toast((conv ? '「' + term + '」是 ' + r.word.term + '，已經在單字本裡了' : '這個字已經在單字本裡了') + '，會早一點再考你'); if(!quiet) openWord(r.word.id); }
     else if(conv) toast('「' + term + '」→ ' + r.word.term);
   }).catch(e => {
     if(RETRY.includes(e.code)){ queueAdd(tmp, e.code); return; }
@@ -696,6 +700,39 @@ function addWord(raw){
     toast(e.code === 'notfound' ? e.message : '「' + term + '」沒加成功：' + e.message, 3600);
   });
 }
+
+/* ---------- 選取英文 → 加入單字本 ---------- */
+let selTerm = '', selTimer = null;
+function pickedTerm(){
+  const sel = getSelection(), raw = String(sel || '');
+  if(!session || !raw.trim() || raw.length > 80 || /_|\u00a0/.test(raw)) return '';   // 選到題目的空格就不算
+  const n = sel.anchorNode, el = n && (n.nodeType === 1 ? n : n.parentElement);
+  if(!el || !el.closest('main, #sheet') || el.closest('input, textarea')) return '';
+  // 只選到半個字時，自動補成完整的單字
+  const r = sel.getRangeAt(0), A = r.startContainer, Z = r.endContainer;
+  const head = A.nodeType === 3 && /^[A-Za-z]/.test(raw) ? A.data.slice(0, r.startOffset).match(/[A-Za-z'’-]*$/)[0] : '';
+  const tail = Z.nodeType === 3 && /[A-Za-z]$/.test(raw) ? Z.data.slice(r.endOffset).match(/^[A-Za-z'’-]*/)[0] : '';
+  let t = (head + raw + tail).replace(/[’‘]/g, "'").replace(/\s+/g, ' ').replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '');
+  if(!/^[A-Za-z][A-Za-z' -]*$/.test(t) || t.length < 2 || t.length > 60 || t.split(' ').length > 6) return '';
+  if(/^[A-Z][a-z']*( [a-z' -]+)?$/.test(t)) t = t[0].toLowerCase() + t.slice(1);   // 句首大寫改小寫
+  return t;
+}
+document.addEventListener('selectionchange', () => {
+  clearTimeout(selTimer);
+  selTimer = setTimeout(() => {
+    const t = pickedTerm(), b = $('#seladd');
+    b.hidden = !t; if(!t) return;
+    selTerm = t;
+    b.textContent = words.some(w => w.term.toLowerCase() === t.toLowerCase()) ? `「${t}」已收錄，早點再考我` : `＋ 把「${t}」加入單字本`;
+  }, 250);
+});
+$('#seladd').addEventListener('pointerdown', e => e.preventDefault());   // 按下時不要讓選取先消失
+$('#seladd').onclick = () => {
+  const t = selTerm; $('#seladd').hidden = true;
+  try{ getSelection().removeAllRanges(); }catch(e){}
+  if(!words.some(w => w.term.toLowerCase() === t.toLowerCase())) toast('「' + t + '」加入了');
+  addWord(t, true);
+};
 
 /* ---------- 待查清單：沒網路先存起來，有網路再一個一個查 ---------- */
 const RETRY = ['net', 'busy', 'gemini'];   // 這些錯誤先排隊，等一下自動再查
@@ -1288,7 +1325,7 @@ function renderTestHome(v){
 function renderToeicHome(v, p){
   v.innerHTML = `<div class="tests">${PARTS.map(x => `<button class="row" data-p="${x.k}"><span class="t"><b>${x.name}</b><span class="zh">${x.desc}</span></span>
       ${p[lvKey(x.k)] ? `<span class="chip">${LVNAME[levelOf(x.k)]}</span>` : ''}</button>`).join('')}</div>
-    <p class="tnote">題目會跟著你的程度自動變難或變簡單。</p>`;
+    <p class="tnote">題目會跟著你的程度自動變難或變簡單。<br>作答時長按選取不會的字，就能加入單字本。</p>`;
   v.querySelectorAll('[data-p]').forEach(b => b.onclick = () => startPart(b.dataset.p));
 }
 function startPart(part){
@@ -1390,8 +1427,8 @@ function answer(g, c, k){
 }
 function optsHtml(c){
   const { q, t } = gIdx[c.id], done = c.picked >= 0;
-  return c.order.map(k => `<button class="gopt${done ? (k === 0 ? ' ok' : k === c.picked ? ' bad' : ' dim') : ''}" data-c="${c.id}" data-k="${k}"${done ? ' disabled' : ''}>
-      <span lang="en">${esc(q.o[k])}</span>${done && k === 0 ? '<span>✓</span>' : done && k === c.picked ? '<span>✕</span>' : ''}</button>`).join('') +
+  return c.order.map(k => `<div role="button" tabindex="${done ? -1 : 0}" class="gopt${done ? (k === 0 ? ' ok' : k === c.picked ? ' bad' : ' dim') : ''}" data-c="${c.id}" data-k="${k}"${done ? ' aria-disabled="true"' : ''}>
+      <span lang="en">${esc(q.o[k])}</span>${done && k === 0 ? '<span>✓</span>' : done && k === c.picked ? '<span>✕</span>' : ''}</div>`).join('') +
     (done ? `<div class="gwhy" role="status"><b>${c.picked === 0 ? '答對了' : '答錯了'}</b>${esc(q.why)}
       ${t ? `<button class="morebtn" data-see="${c.id}">看重點：${esc(t.title)}</button>` : ''}</div>` : '');
 }
@@ -1440,11 +1477,12 @@ function renderQuiz(v){
     v.innerHTML = head + `<div class="gq" lang="en">${esc(gIdx[c.id].q.q).replace(/___/g, '<u>&nbsp;</u>')}</div>` + optsHtml(c) + next;
   }
   $('#gb').onclick = () => gGo(g.from);
-  v.querySelectorAll('.gopt:not([disabled])').forEach(b => b.onclick = () => {
+  v.querySelectorAll('.gopt:not([aria-disabled])').forEach(b => { b.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); b.click(); } }; b.onclick = () => {
+    if(String(getSelection())) return;   // 正在選字，不算作答
     answer(g, step.cards.find(c => c.id === b.dataset.c), +b.dataset.k);
     renderQuiz(v);
     if(!step.set) $('#gnext').scrollIntoView({ block: 'nearest' });
-  });
+  }; });
   v.querySelectorAll('[data-see]').forEach(b => b.onclick = () => { g.y = window.scrollY; gGo({ page: 'topic', t: gIdx[b.dataset.see].t, back: g }); });
   if(ready) $('#gnext').onclick = () => {
     g.i++;
