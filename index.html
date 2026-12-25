@@ -237,7 +237,10 @@ nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--coral
 .doc tr:first-child td{font-weight:600}
 .doc .bl{font-weight:600;border-bottom:2px solid var(--ink);padding:0 9px}
 .doc .bl.ok{background:#E3F6EC;border-color:#5DBB91;padding:0 3px}
-.docs .morebtn{margin:4px auto 0;padding:4px 0}
+.docbtns{display:flex;justify-content:center;gap:26px}
+.docs .morebtn{margin:4px 0 0;padding:4px 0}
+.gopt.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
+.gwhy .tr{font-weight:600;margin-bottom:5px}
 .sq{padding:16px 0 8px;border-top:1px solid var(--rule)}
 .docs+.sq{border-top:0}
 .sq .gq{font-size:18px;margin:0 0 12px}
@@ -522,6 +525,7 @@ $('#authform').addEventListener('submit', async e => {
 function logout(expired){
   if(session){ store.del(CKEY(session.name)); store.del(CKEY(session.name) + '.settings'); store.del(QKEY(session.name));
     if(!store.get(GPKEY(session.name), []).length) store.del(GKEY(session.name)); }   // 文法進度還沒傳完就先留著
+  gView = { page: 'home' };
   session = null; words = []; store.del(SKEY);
   document.body.classList.remove('authed');
   $('#appview').hidden = true; $('#authview').hidden = false;
@@ -564,7 +568,10 @@ function go(t){
   document.querySelectorAll('nav button').forEach(b =>
     b.dataset.tab === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if(t === 'review') startReview();
-  if(t === 'gram'){ gView = { page: 'home' }; renderTest(); }
+  if(t === 'gram'){
+    if(!(gView.page === 'quiz' && gView.i < gView.steps.length)) gView = { page: 'home' };   // 作答到一半切去別頁，回來接著做
+    renderTest();
+  }
   renderAll();
   window.scrollTo(0, 0);
 }
@@ -1385,7 +1392,7 @@ function renderWrong(v){
   const item = id => {
     const { q, set, src } = gIdx[id];
     const title = src === 'six' ? `${esc(set.docs[0].title)}・第 ${q.q} 格` : esc(q.q).replace(/___/g, '＿＿');
-    return `<div class="wr"><b lang="en">${title}</b><div class="a" lang="en">${esc(q.o[0])}</div><div class="y">${esc(q.why)}</div></div>`;
+    return `<div class="wr"><b lang="en">${title}</b>${q.zh ? `<div class="y">${esc(q.zh)}</div>` : ''}<div class="a" lang="en">${esc(q.o[0])}</div><div class="y">${esc(q.why)}</div></div>`;
   };
   v.innerHTML = `<button class="gback" id="gb">← 返回</button>
     <h2 class="gh">錯題本</h2>
@@ -1402,13 +1409,13 @@ function renderWrong(v){
 }
 
 /* ---------- 作答 ---------- */
-const card = id => ({ id, order: shuffle([0, 1, 2, 3]), picked: -1 });   // 0 是正解，每次順序不同
+const card = id => ({ id, order: shuffle([0, 1, 2, 3]), sel: -1, picked: -1 });   // 0 是正解，每次順序不同；sel 是文章題還沒對答案前先選的
 // 一個 step 是一題，或同一篇文章的一組題
 function startQuiz(ids, from, kind){
   const steps = [];
   ids.forEach(id => {
     const set = gIdx[id].set, old = set && steps.find(x => x.set === set);
-    if(old) old.cards.push(card(id)); else steps.push({ set, cards: [card(id)], doc: 0, big: false });
+    if(old) old.cards.push(card(id)); else steps.push({ set, cards: [card(id)], doc: 0, big: false, zh: false });
   });
   steps.forEach(x => x.set && x.cards.sort((a, b) => a.id.localeCompare(b.id)));
   const g = { page: 'quiz', from, kind, i: 0, steps, total: kind === 'five' ? 10 : ids.length };
@@ -1427,14 +1434,16 @@ function answer(g, c, k){
 }
 function optsHtml(c){
   const { q, t } = gIdx[c.id], done = c.picked >= 0;
-  return c.order.map(k => `<div role="button" tabindex="${done ? -1 : 0}" class="gopt${done ? (k === 0 ? ' ok' : k === c.picked ? ' bad' : ' dim') : ''}" data-c="${c.id}" data-k="${k}"${done ? ' aria-disabled="true"' : ''}>
+  return c.order.map(k => `<div role="button" tabindex="${done ? -1 : 0}" class="gopt${done ? (k === 0 ? ' ok' : k === c.picked ? ' bad' : ' dim') : k === c.sel ? ' sel' : ''}" data-c="${c.id}" data-k="${k}"${done ? ' aria-disabled="true"' : ''}>
       <span lang="en">${esc(q.o[k])}</span>${done && k === 0 ? '<span>✓</span>' : done && k === c.picked ? '<span>✕</span>' : ''}</div>`).join('') +
-    (done ? `<div class="gwhy" role="status"><b>${c.picked === 0 ? '答對了' : '答錯了'}</b>${esc(q.why)}
+    (done ? `<div class="gwhy" role="status"><b>${c.picked === 0 ? '答對了' : '答錯了'}</b>${q.zh ? `<div class="tr">${esc(q.zh)}</div>` : ''}${esc(q.why)}
       ${t ? `<button class="morebtn" data-see="${c.id}">看重點：${esc(t.title)}</button>` : ''}</div>` : '');
 }
 function docHtml(d, step){
   let h = '', rows = [];
   const flush = () => { if(rows.length) h += '<table>' + rows.map(r => '<tr>' + r.map(x => `<td>${esc(x)}</td>`).join('') + '</tr>').join('') + '</table>'; rows = []; };
+  const zh = step.zh && d.zh;   // 對完答案才能看翻譯
+  if(zh) d = { kind: d.kind, ...d.zh };
   d.text.split(/\n\n+/).forEach(par => {
     let buf = [];
     const out = () => { if(buf.length) h += '<p>' + buf.join('<br>') + '</p>'; buf = []; };
@@ -1445,41 +1454,46 @@ function docHtml(d, step){
     flush(); out();
   });
   // 段落填空：答過的空格填上正解；沒有要考的空格（錯題重練時）直接填好
-  if(step.set.part === 'six') h = h.replace(/\[(\d)\]/g, (m, n) => {
+  if(step.set.part === 'six' && !zh) h = h.replace(/\[(\d)\]/g, (m, n) => {
     const c = step.cards.find(x => x.id === step.set.id + '-' + n);
-    return c && c.picked < 0 ? `<span class="bl">${n}</span>` : c ? `<span class="bl ok">${esc(step.set.qs[n - 1].o[0])}</span>` : esc(step.set.qs[n - 1].o[0]);
+    return c && c.picked < 0 ? `<span class="bl">${n}${c.sel >= 0 ? '. ' + esc(step.set.qs[n - 1].o[c.sel]) : ''}</span>` : c ? `<span class="bl ok">${esc(step.set.qs[n - 1].o[0])}</span>` : esc(step.set.qs[n - 1].o[0]);
   });
-  return `<div class="doc" tabindex="0" lang="en"><span class="kind" lang="zh-Hant">${esc(d.kind)}</span><h3>${esc(d.title)}</h3>${h}</div>`;
+  return `<div class="doc" tabindex="0" lang="${zh ? 'zh-Hant' : 'en'}"><span class="kind" lang="zh-Hant">${esc(d.kind)}</span><h3>${esc(d.title)}</h3>${h}</div>`;
 }
 function renderQuiz(v){
   const g = gView;
   const done = g.steps.slice(0, g.i).reduce((n, x) => n + x.cards.length, 0);
   if(done >= g.total){ renderResult(v); return; }
   const step = g.steps[g.i], ready = step.cards.every(c => c.picked >= 0), last = done + step.cards.length >= g.total;
-  const now = done + step.cards.filter(c => c.picked >= 0).length;
+  const now = done + step.cards.filter(c => c.picked >= 0 || c.sel >= 0).length, left = step.cards.filter(c => c.sel < 0).length;
   const head = `<button class="gback" id="gb">← 離開</button>
     <div class="rev-top"><span>${step.set ? now : done + 1} / ${g.total}</span><span class="rev-bar"><i style="width:${now / g.total * 100}%"></i></span></div>`;
-  const next = ready ? `<button class="btn primary gnext" id="gnext">${last ? '看結果' : '下一題'}</button>` : '';
+  const next = ready ? `<button class="btn primary gnext" id="gnext">${last ? '看結果' : '下一題'}</button>`
+    : step.set ? `<button class="btn primary gnext" id="gcheck"${left ? ' disabled' : ''}>${left ? `還有 ${left} 題沒作答` : '對答案'}</button>` : '';
   if(step.set){
     const docs = step.set.docs, old = $('.doc'), top = old && step.shown === step.doc ? old.scrollTop : 0;
     v.innerHTML = head + `<div class="docs${step.big ? ' big' : ''}">
         ${docs.length > 1 ? `<div class="modebar">${docs.map((d, i) => `<button type="button" aria-checked="${i === step.doc}" role="radio" data-d="${i}">${esc(d.kind)}</button>`).join('')}</div>` : ''}
-        ${docHtml(docs[step.doc], step)}<button class="morebtn" id="gbig">${step.big ? '縮小文章' : '展開全文'}</button></div>` +
+        ${docHtml(docs[step.doc], step)}<div class="docbtns">${ready && docs[step.doc].zh ? `<button class="morebtn" id="gzh">${step.zh ? '看英文原文' : '看中文翻譯'}</button>` : ''}<button class="morebtn" id="gbig">${step.big ? '縮小文章' : '展開全文'}</button></div></div>` +
       step.cards.map((c, i) => {
         const { q } = gIdx[c.id];
         return `<div class="sq"><div class="gq" lang="en">${step.set.part === 'six' ? `<span lang="zh-Hant">第 ${q.q} 格</span>` : (i + 1) + '. ' + esc(q.q)}</div>${optsHtml(c)}</div>`;
       }).join('') + next;
     step.shown = step.doc; $('.doc').scrollTop = top;
     v.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { step.doc = +b.dataset.d; renderQuiz(v); });
+    if($('#gzh')) $('#gzh').onclick = () => { step.zh = !step.zh; renderQuiz(v); };
+    if($('#gcheck')) $('#gcheck').onclick = () => { step.cards.forEach(c => answer(g, c, c.sel)); step.big = false; renderQuiz(v); window.scrollTo(0, 0); };
     $('#gbig').onclick = () => { step.big = !step.big; renderQuiz(v); if(!step.big) window.scrollTo(0, 0); };
   }else{
     const c = step.cards[0];
     v.innerHTML = head + `<div class="gq" lang="en">${esc(gIdx[c.id].q.q).replace(/___/g, '<u>&nbsp;</u>')}</div>` + optsHtml(c) + next;
   }
-  $('#gb').onclick = () => gGo(g.from);
+  $('#gb').onclick = () => { if(step.set && !ready && left < step.cards.length && !confirm('還沒對答案，現在離開不會留下作答紀錄。要離開嗎？')) return; gGo(g.from); };
   v.querySelectorAll('.gopt:not([aria-disabled])').forEach(b => { b.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); b.click(); } }; b.onclick = () => {
     if(String(getSelection())) return;   // 正在選字，不算作答
-    answer(g, step.cards.find(c => c.id === b.dataset.c), +b.dataset.k);
+    const c = step.cards.find(x => x.id === b.dataset.c);
+    if(step.set) c.sel = +b.dataset.k;   // 文章題先記著，可以改，全部答完再對答案
+    else answer(g, c, +b.dataset.k);
     renderQuiz(v);
     if(!step.set) $('#gnext').scrollIntoView({ block: 'nearest' });
   }; });
