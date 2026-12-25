@@ -1,8 +1,9 @@
 """把 tools/grammar.txt 轉成 grammar.json（文法分頁的內容）
 用法：python3 tools/build_grammar.py
 格式：@分類  #代號 主題  - 重點  > 英文 | 中文  ? 題目 | 正解 | 錯 | 錯 | 錯 | 解析
-題目代號是「主題代號-第幾題」，使用者的進度靠它記錄：要加題就加在該主題最後面，不要插隊。"""
+翻譯在 tools/zh.txt。題目代號是「主題代號-第幾題」，使用者的進度靠它記錄：要加題就加在該主題最後面，不要插隊。"""
 import json, pathlib, re
+from zhlib import load
 root = pathlib.Path(__file__).resolve().parent.parent
 units, t, seen = [], None, set()
 for n, line in enumerate((root / 'tools/grammar.txt').read_text(encoding='utf-8').splitlines(), 1):
@@ -25,5 +26,10 @@ for n, line in enumerate((root / 'tools/grammar.txt').read_text(encoding='utf-8'
     else: raise SystemExit(f'line {n}: {line}')
 for u in units:
     for x in u['topics']: assert len(x['points']) >= 3 and len(x['ex']) >= 3 and len(x['qs']) >= 5, x['id']
+zh, _ = load()
+for u in units:
+    for x in u['topics']:
+        assert len(zh[x['id']]) == len(x['qs']), x['id']   # 每題都要有整句翻譯（tools/zh.txt）
+        for q, z in zip(x['qs'], zh[x['id']]): q['zh'] = z
 (root / 'grammar.json').write_text(json.dumps({'units': units}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 print(len(units), '類', len(seen), '主題', sum(len(x['qs']) for u in units for x in u['topics']), '題')

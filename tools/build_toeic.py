@@ -5,6 +5,7 @@
 ? 分類 | 題目 | 正解 | 錯 | 錯 | 錯 | 解析      分類可以是文法主題代號，或中文分類
 段落填空的「題目」寫空格編號。進度靠代號記錄，加題請加在最後面，不要插隊。"""
 import json, pathlib, re
+from zhlib import load
 root = pathlib.Path(__file__).resolve().parent.parent
 gram = {t['id']: t['title'] for u in json.loads((root / 'grammar.json').read_text(encoding='utf-8'))['units'] for t in u['topics']}
 TAGS = {'單字', '詞性判斷', '句子插入', '上下文', '主旨', '細節', '推論', '同義字', '交叉比對'}
@@ -40,5 +41,16 @@ for s in sets:
         assert all(s['docs'][0]['text'].count('[' + q['q'] + ']') == 1 for q in s['qs']), s['id']
         assert any(q['tag'] == '句子插入' for q in s['qs'])
     if s['part'] == 'multi': assert len(s['docs']) >= 2 and len(s['qs']) == 5
+zh, zd = load()
+for i, c in enumerate('abc'):
+    mine = [q for q in five if q['lv'] == i + 1]
+    assert len(zh['fv' + c]) == len(mine), c
+    for q, z in zip(mine, zh['fv' + c]): q['zh'] = z
+for s in sets:
+    assert len(zd[s['id']]) == len(s['docs']), s['id']
+    for d, z in zip(s['docs'], zd[s['id']]):
+        rows = lambda t: [l.count('|') for l in t.splitlines() if l.startswith('|')]
+        assert rows(d['text']) == rows(z['text']) and d['text'].count('\n\n') == z['text'].count('\n\n'), (s['id'], d['title'])
+        d['zh'] = z
 (root / 'toeic.json').write_text(json.dumps({'five': five, 'sets': sets}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 print('句子填空', len(five), {p: (sum(s['part'] == p for s in sets), sum(len(s['qs']) for s in sets if s['part'] == p)) for p in ('six', 'one', 'multi')})
