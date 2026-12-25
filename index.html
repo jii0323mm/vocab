@@ -36,7 +36,7 @@ header{position:sticky;top:0;z-index:20;background:var(--paper);padding-top:calc
 .head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px}
 .head h1{font-family:var(--serif);font-size:22px;font-weight:600;margin:0}
 .head .who{font-size:13px;color:var(--graphite)}
-main{padding-top:18px}
+main.wrap{padding-top:16px}
 
 /* 螢光筆 */
 .termwrap{position:relative;display:inline-block;padding:0 2px}
@@ -159,7 +159,7 @@ main{padding-top:18px}
 .block h2{font-size:15px;margin:0 0 8px;font-weight:600}
 .block p{font-size:14px;color:var(--graphite);margin:0 0 10px;line-height:1.6}
 .block p:last-child{margin-bottom:0}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:14px}
 .stat b{display:block;font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.1}
 .stat span{font-size:12.5px;color:var(--graphite)}
@@ -169,13 +169,13 @@ main{padding-top:18px}
 
 /* 底部選單 */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(250,250,247,.95);backdrop-filter:blur(12px);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
-.navin{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.navin{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 nav button{background:transparent;border:0;padding:11px 0 12px;font-size:12.5px;color:var(--graphite);display:grid;gap:3px;justify-items:center;position:relative}
 nav button .ico{font-size:19px;line-height:1}
 nav button[aria-current="page"]{color:var(--ink);font-weight:600}
 nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--coral);color:#fff;border-radius:999px;font-size:10.5px;padding:0 5px;line-height:15px;height:15px;font-weight:600}
 
-#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-size:14px;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:16px;font-size:14px;z-index:80;width:max-content;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--rule);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -218,6 +218,43 @@ nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--coral
 .ptag{display:inline-block;background:#E8F0FF;color:#3557A8;border-radius:5px;padding:0 7px;font-size:12px;font-weight:600;margin-right:8px}
 .lhbtns{display:flex;gap:12px}
 .listhead #practicebox{color:var(--ink);font-weight:600}
+/* 收合區塊 */
+details.block{padding:0}
+details.block>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 16px;font-size:15px;font-weight:600;cursor:pointer}
+details.block>summary::-webkit-details-marker{display:none}
+details.block>summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--graphite);border-bottom:2px solid var(--graphite);transform:translateY(-2px) rotate(45deg)}
+details.block[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+details.block>summary .chip{margin-left:auto;font-weight:400}
+details.block>.in{padding:0 16px 16px}
+details.gu>.in{padding:0 0 4px}
+.gu .row{border:0;border-top:1px solid var(--rule);border-radius:0;margin:0;padding:13px 16px;background:transparent}
+.sugs .own{float:right;font-family:var(--sans);font-size:12px;line-height:26px;color:var(--graphite)}
+/* 文法 */
+.gsum{margin-bottom:18px}
+.gbar{height:5px;background:var(--soft);border-radius:3px;overflow:hidden;margin:8px 0 12px}
+.gbar i{display:block;height:100%;background:var(--mint)}
+.row .gt{font-size:15.5px}
+.gback{background:none;border:0;padding:6px 0;margin-bottom:6px;font-size:14px;color:var(--graphite)}
+.gh{font-size:22px;line-height:1.35;margin:0 0 14px}
+.gpts{margin:0;padding-left:19px;font-size:15px;line-height:1.65}
+.gpts li{margin-bottom:9px}
+.gpts li:last-child{margin-bottom:0}
+.gex{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px dashed var(--rule)}
+.gex:first-of-type{border-top:0;padding-top:2px}
+.gex:last-child{padding-bottom:0}
+.gex div{flex:1;min-width:0}
+.gex b{display:block;font-family:var(--serif);font-weight:600;font-size:17px;line-height:1.4}
+.gex span{font-size:14px;color:var(--graphite)}
+.gq{font-family:var(--serif);font-size:22px;line-height:1.5;font-weight:600;margin:8px 0 20px}
+.gq u{text-decoration:none;display:inline-block;min-width:56px;border-bottom:2px solid var(--ink);line-height:1.1;margin:0 2px}
+.gopt{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 15px;margin-bottom:9px;font-size:16.5px;color:var(--ink)}
+.gopt.ok{background:#E3F6EC;border-color:#5DBB91;font-weight:600}
+.gopt.bad{background:#FFECE9;border-color:var(--coral)}
+.gopt.dim{opacity:.5}
+.gwhy{background:#FFFBEA;border-radius:12px;padding:13px 15px;margin:14px 0;font-size:15px;line-height:1.65}
+.gwhy b{display:block;margin-bottom:3px}
+.gwhy .morebtn{margin-top:4px;padding-bottom:0}
+.gnext{width:100%;padding:14px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
 @media (max-width:380px){.bx span{font-size:9.5px}.bx b{font-size:17px}}
 </style>
@@ -274,48 +311,41 @@ nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--coral
 
   <section id="v-review" hidden></section>
 
+  <section id="v-gram" hidden></section>
+
   <section id="v-me" hidden>
     <div class="stats" id="stats"></div>
     <div class="block">
       <h2>學英文的目的</h2>
-      <p>新加的字，例句會依照這個目的來寫。改了之後，舊的字可以在詳細頁按「換一句例句」。</p>
+      <p>新加的字，例句會依照這個目的來寫。</p>
       <textarea class="goaltext" id="mygoal" rows="2" placeholder="例如：跟國外客戶談訂單、寫英文 email"></textarea>
       <h2 style="margin-top:14px">每天複習目標</h2>
-      <p>一天做到這個數量就算完成；沒複習到的字明天接著排，不會被扣分。</p>
+      <p>沒複習完的字，明天會接著出。</p>
       <select id="mydaily" class="sel">
         <option value="10">10 個</option><option value="20">20 個</option><option value="30">30 個</option>
         <option value="50">50 個</option><option value="100">100 個</option><option value="0">不限，全部複習</option>
       </select>
       <div class="acts"><button class="btn primary" id="savesettings">儲存</button></div>
     </div>
-    <div class="block">
-      <h2>發音聲音</h2>
+    <details class="block"><summary>發音聲音</summary><div class="in">
       <p>預設用「真人錄音」（美式，要有網路）；沒網路時自動改用這台裝置的聲音。也可以改選裝置聲音，每台裝置各自設定。</p>
       <div class="voicerow"><select id="myvoice" class="sel"></select><button class="btn" id="voicetest">試聽</button></div>
-    </div>
-    <div class="block">
-      <h2>離線字典</h2>
+    </div></details>
+    <details class="block"><summary>離線字典</summary><div class="in">
       <p id="dictinfo"></p>
       <div class="acts"><button class="btn" id="dictbtn">下載離線字典</button><button class="btn ghost" id="dictdel" hidden>移除</button></div>
       <p class="credit">字典資料：ECDICT（中文意思）、CMU Pronouncing Dictionary（美式發音）。</p>
-    </div>
-    <div class="block">
-      <h2>各格單字數</h2>
-      <table class="tbl" id="boxtable"></table>
-    </div>
-    <div class="block">
-      <h2>複習怎麼運作</h2>
+    </div></details>
+    <details class="block"><summary>複習怎麼運作</summary><div class="in">
       <p>新加的字放在第 1 格。答對就往後移一格，間隔變長；答錯就往前退一格，間隔變短。</p>
       <p>8 格的間隔：1 天、3 天、7 天、14 天、1 個月、3 個月、半年、1 年。到了第 8 格就一直留著，每年複習一次，答錯才往前退。</p>
-    </div>
-    <div class="block">
-      <h2>加到手機桌面</h2>
+    </div></details>
+    <details class="block" id="installblock"><summary>加到手機桌面</summary><div class="in">
       <p>iPhone：用 Safari 打開這個網址，點下方分享鍵，選「加入主畫面」。</p>
       <p>Android：用 Chrome 打開，點右上角選單，選「安裝應用程式」。</p>
       <button class="btn primary" id="installbtn" hidden>直接安裝</button>
-    </div>
-    <div class="block">
-      <h2>帳號</h2>
+    </div></details>
+    <details class="block"><summary>帳號</summary><div class="in">
       <p id="meline"></p>
       <div class="acts">
         <button class="btn" id="pwbtn">改密碼</button>
@@ -326,7 +356,7 @@ nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--coral
         <div><label for="newpw">新密碼（至少 6 個字）</label><input id="newpw" type="password" autocomplete="new-password"></div>
         <div class="acts"><button class="btn primary" type="submit">儲存新密碼</button></div>
       </form>
-    </div>
+    </div></details>
   </section>
 </main>
 
@@ -334,6 +364,7 @@ nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--coral
   <div class="navin">
     <button data-tab="list" aria-current="page"><span class="ico">✎</span>單字本</button>
     <button data-tab="review"><span class="ico">◪</span>複習<span class="badge" id="navbadge" hidden></span></button>
+    <button data-tab="gram"><span class="ico">¶</span>文法</button>
     <button data-tab="me"><span class="ico">☺</span>我的</button>
   </div>
 </nav>
@@ -456,7 +487,8 @@ $('#authform').addEventListener('submit', async e => {
 });
 
 function logout(expired){
-  if(session){ store.del(CKEY(session.name)); store.del(CKEY(session.name) + '.settings'); store.del(QKEY(session.name)); }
+  if(session){ store.del(CKEY(session.name)); store.del(CKEY(session.name) + '.settings'); store.del(QKEY(session.name));
+    if(!store.get(GPKEY(session.name), []).length) store.del(GKEY(session.name)); }   // 文法進度還沒傳完就先留著
   session = null; words = []; store.del(SKEY);
   document.body.classList.remove('authed');
   $('#appview').hidden = true; $('#authview').hidden = false;
@@ -475,7 +507,7 @@ async function enterApp(){
   go('list');
   await flushQueue();
   await refresh();
-  flushAdds();
+  flushAdds(); flushGrammar();
 }
 
 async function refresh(){
@@ -483,6 +515,7 @@ async function refresh(){
   try{
     const r = await api('list');
     words = (r.words || []).concat(words.filter(w => !live(w)));
+    if(r.grammar){ mergeGrammar(r.grammar); if(tab === 'gram' && gView.page === 'home') renderGrammar(); }
     if(r.settings && ver === settingsVer){ settings = r.settings; store.set(CKEY(session.name) + '.settings', settings); }
     saveCache();
     renderAll();
@@ -494,10 +527,11 @@ async function refresh(){
 /* ================= 分頁 ================= */
 function go(t){
   tab = t;
-  ['list', 'review', 'me'].forEach(x => $('#v-' + x).hidden = x !== t);
+  ['list', 'review', 'gram', 'me'].forEach(x => $('#v-' + x).hidden = x !== t);
   document.querySelectorAll('nav button').forEach(b =>
     b.dataset.tab === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if(t === 'review') startReview();
+  if(t === 'gram'){ gView = { page: 'home' }; renderGrammar(); }
   renderAll();
   window.scrollTo(0, 0);
 }
@@ -582,7 +616,6 @@ function renderList(){
   }
   if(!list.length){ body.innerHTML = `<div class="empty"><p>這一格目前是空的。</p></div>`; return; }
   body.innerHTML = list.map(w => {
-    const due = isDue(w);
     if(w.pending) return `<div class="row pending"><span class="t"><span class="term">${esc(w.term)}</span>
       <span class="zh"><span class="spin"></span>查詢中…${w.preview || w.zh ? '　' + esc(w.preview || w.zh) : ''}</span></span></div>`;
     if(w.queued) return `<button class="row queued" data-id="${esc(w.id)}">
@@ -590,7 +623,6 @@ function renderList(){
       <span class="chip">待查詢</span></button>`;
     return `<button class="row" data-id="${esc(w.id)}">
       <span class="t"><span class="term">${esc(w.term)}</span><span class="zh">${esc(w.zh)}</span></span>
-      <span class="chip${due ? ' due' : ''}">${due ? '待複習' : '第' + boxOf(w) + '格'}</span>
     </button>`;
   }).join('');
 }
@@ -755,12 +787,12 @@ $('#dictdel').onclick = () => { if(confirm('移除離線字典？')) removeDict(
 $('#addbtn').onclick = () => { const v = $('#newword').value; $('#newword').value = ''; hideSugs(); addWord(v); $('#newword').focus(); };
 
 /* ---------- 輸入建議 ---------- */
-let sugTimer = null, sugItems = [], sugIdx = -1;
+let sugTimer = null, sugItems = [], sugIdx = -1, sugOwn = [];   // sugOwn：單字本裡已經有的，排最前面
 function hideSugs(){ $('#sugs').hidden = true; sugItems = []; sugIdx = -1; }
 function renderSugs(){
   if(!sugItems.length){ hideSugs(); return; }
   $('#sugs').innerHTML = sugItems.map((w, i) =>
-    `<button type="button" data-i="${i}"${i === sugIdx ? ' class="sel"' : ''}>${esc(w)}</button>`).join('');
+    `<button type="button" data-i="${i}"${i === sugIdx ? ' class="sel"' : ''}>${i < sugOwn.length ? '<span class="own">已收錄</span>' : ''}${esc(w)}</button>`).join('');
   $('#sugs').hidden = false;
 }
 async function fetchSugs(prefix){
@@ -772,14 +804,20 @@ async function fetchSugs(prefix){
     // 完全一樣的字也列出來，而且排第一個，方便直接點
     const list = j.map(x => x.word);
     const exact = list.filter(x => x.toLowerCase() === prefix);
-    sugItems = [...exact, ...list.filter(x => x.toLowerCase() !== prefix)].slice(0, 6);
+    const has = new Set(sugOwn.map(x => x.toLowerCase()));
+    sugItems = [...sugOwn, ...[...exact, ...list.filter(x => x.toLowerCase() !== prefix)].filter(x => !has.has(x.toLowerCase()))].slice(0, 6);
     sugIdx = -1; renderSugs();
   }catch(e){}
 }
 $('#newword').addEventListener('input', () => {
   const v = $('#newword').value.trim().toLowerCase();
   clearTimeout(sugTimer);
-  if(v.length < 2){ hideSugs(); return; }
+  const zh = /[\u3400-\u9fff]/.test(v);
+  if(!zh && v.length < 2){ sugOwn = []; hideSugs(); return; }
+  sugOwn = words.filter(w => live(w) && (zh ? (w.zh || '').includes(v) : w.term.toLowerCase().startsWith(v)))
+    .map(w => w.term).sort((a, b) => a.length - b.length).slice(0, 3);
+  sugItems = sugOwn.slice(); sugIdx = -1; renderSugs();
+  if(zh) return;
   sugTimer = setTimeout(() => fetchSugs(v), 220);
 });
 $('#newword').addEventListener('keydown', e => {
@@ -994,7 +1032,7 @@ function startPractice(list){
   if(!list.length){ toast('沒有可以練習的字'); return; }
   if(tab !== 'review'){
     tab = 'review';
-    ['list', 'review', 'me'].forEach(x => $('#v-' + x).hidden = x !== 'review');
+    ['list', 'review', 'gram', 'me'].forEach(x => $('#v-' + x).hidden = x !== 'review');
     document.querySelectorAll('nav button').forEach(b =>
       b.dataset.tab === 'review' ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
     window.scrollTo(0, 0);
@@ -1005,19 +1043,13 @@ function startPractice(list){
 }
 function practiceButtons(primary){
   const n = Math.min(10, ready().length);
-  return `<div class="practice">
-    <p class="ptitle">${primary ? '想多練幾個？' : '或是自由練習'}</p>
-    <div class="acts" style="justify-content:center">
-      <button class="btn${primary ? ' primary' : ''}" id="pweak">練習最不熟的 ${n} 個</button>
-      <button class="btn" id="prand">隨機練習 ${n} 個</button>
-    </div>
-    <p class="pnote">練習不會影響複習排程。</p>
-  </div>`;
+  return `<div class="practice"><div class="acts" style="justify-content:center;margin-top:0">
+      <button class="btn${primary ? ' primary' : ''}" id="pfree">自由練習 ${n} 個</button></div>
+    <p class="pnote">從比較不熟的字裡抽，不會影響複習排程。</p></div>`;
 }
 function bindPractice(){
-  const a = $('#pweak'), b = $('#prand');
-  if(a) a.onclick = () => startPractice(weakest(10));
-  if(b) b.onclick = () => startPractice(shuffle(ready()).slice(0, 10));
+  const a = $('#pfree');
+  if(a) a.onclick = () => startPractice(shuffle(weakest(30)).slice(0, 10));   // 每次抽到的不一樣
 }
 function setMode(m){
   quizMode = m; store.set(MKEY, m);
@@ -1074,7 +1106,7 @@ function renderReview(){
     <div class="rev-top"><span>${practice ? '<b class="ptag">練習</b>' : ''}${qi + 1} / ${queue.length}</span><span class="rev-bar"><i style="width:${pct}%"></i></span></div>
     <div class="flip${flipped ? ' on' : ''}${cardMore ? ' tall' : ''}" id="flip" role="button" tabindex="0" aria-label="${flipped ? '字卡背面' : '點一下翻面'}">
       <div class="flipin">
-        <div class="face front">${front}<span class="tap">點一下翻面</span></div>
+        <div class="face front">${front}</div>
         <div class="face back">${back}</div>
       </div>
     </div>
@@ -1149,18 +1181,172 @@ async function flushQueue(){
 }
 window.addEventListener('online', flushQueue);
 
+/* ================= 文法 ================= */
+const GKEY = n => 'vocab2.gram.' + n, GPKEY = n => 'vocab2.gramq.' + n;
+let gram = null, gIdx = {};          // 內容；題目代號 → {t, q}
+let gView = { page: 'home' };        // home｜topic｜quiz
+let gTimer = null, gOpen = -1;        // gOpen：展開的是第幾類
+const gProg = () => session ? store.get(GKEY(session.name), {}) : {};   // 題目代號 → [最近一次對不對, 作答次數, 答錯次數, 時間]
+const topicIds = t => t.qs.map((q, i) => t.id + '-' + (i + 1));
+const gWrong = p => Object.keys(gIdx).filter(id => p[id] && !p[id][0]);
+
+async function loadGrammar(){
+  if(gram) return;
+  const r = await fetch('grammar.json');
+  if(!r.ok) throw new Error('no grammar');
+  gram = await r.json();
+  gram.units.forEach(u => u.topics.forEach(t => t.qs.forEach((q, i) => { gIdx[t.id + '-' + (i + 1)] = { t, q }; })));
+}
+async function renderGrammar(){
+  const v = $('#v-gram');
+  if(!gram){
+    v.innerHTML = '<div class="empty"><span class="spin"></span>載入中…</div>';
+    try{ await loadGrammar(); }
+    catch(e){
+      v.innerHTML = '<div class="empty"><div class="big">文法內容還沒下載</div><p>連上網路後再試一次，之後沒網路也能用。</p><div class="acts" style="justify-content:center"><button class="btn" id="gretry">再試一次</button></div></div>';
+      $('#gretry').onclick = renderGrammar; return;
+    }
+  }
+  if(tab !== 'gram') return;
+  if(gView.page === 'topic') renderTopic(v);
+  else if(gView.page === 'quiz') renderQuiz(v);
+  else renderGramHome(v);
+}
+function gGo(view){ gView = view; renderGrammar(); window.scrollTo(0, 0); }
+
+function renderGramHome(v){
+  const p = gProg(), all = Object.keys(gIdx), right = all.filter(id => p[id] && p[id][0]).length, wrong = gWrong(p);
+  let h = `<div class="block gsum"><h2>答對 ${right} / ${all.length} 題</h2>
+    <div class="gbar"><i style="width:${right / all.length * 100}%"></i></div>
+    <div class="acts" style="margin-top:0"><button class="btn primary" id="gmix">混合測驗 10 題</button>
+    ${wrong.length ? `<button class="btn" id="gwrong">錯題重練（${wrong.length}）</button>` : ''}</div></div>`;
+  gram.units.forEach((u, i) => {
+    const uids = u.topics.flatMap(topicIds), uok = uids.filter(id => p[id] && p[id][0]).length;
+    h += `<details class="block gu" data-u="${i}"${gOpen === i ? ' open' : ''}><summary>${esc(u.title)}` +
+      (uids.some(id => p[id]) ? `<span class="chip${uok === uids.length ? ' done' : ''}">${uok} / ${uids.length}</span>` : '') + '</summary><div class="in">';
+    u.topics.forEach(t => {
+      const ids = topicIds(t), tried = ids.some(id => p[id]), ok = ids.filter(id => p[id] && p[id][0]).length;
+      h += `<button class="row" data-t="${t.id}"><span class="t gt">${esc(t.title)}</span>` +
+        (tried ? `<span class="chip${ok === ids.length ? ' done' : ''}">${ok} / ${ids.length}</span>` : '') + '</button>';
+    });
+    h += '</div></details>';
+  });
+  v.innerHTML = h;
+  v.querySelectorAll('[data-t]').forEach(b => b.onclick = () => gGo({ page: 'topic', id: b.dataset.t }));
+  v.querySelectorAll('.gu').forEach(d => d.ontoggle = () => {   // 一次只展開一類
+    const i = +d.dataset.u;
+    if(d.open){ gOpen = i; v.querySelectorAll('.gu').forEach(x => { if(x !== d) x.open = false; }); }
+    else if(gOpen === i) gOpen = -1;
+  });
+  $('#gmix').onclick = startMix;
+  if(wrong.length) $('#gwrong').onclick = () => startQuiz(shuffle(wrong).slice(0, 20), { page: 'home' });
+}
+function startMix(){
+  const p = gProg();   // 沒做過和答錯的優先，不夠再用做對過的補
+  const ids = shuffle(Object.keys(gIdx)).sort((a, b) => (p[a] && p[a][0] ? 1 : 0) - (p[b] && p[b][0] ? 1 : 0)).slice(0, 10);
+  startQuiz(shuffle(ids), { page: 'home' }, true);
+}
+function findTopic(id){ for(const u of gram.units) for(const t of u.topics) if(t.id === id) return t; }
+
+function renderTopic(v){
+  const t = findTopic(gView.id), quiz = gView.back;
+  v.innerHTML = `<button class="gback" id="gb">← ${quiz ? '回到題目' : '所有文法'}</button>
+    <h2 class="gh">${esc(t.title)}</h2>
+    <div class="block"><h2>重點</h2><ul class="gpts">${t.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="block"><h2>範例</h2>${t.ex.map(([en, zh], i) => `<div class="gex"><div><b lang="en">${esc(en)}</b><span>${esc(zh)}</span></div>
+      <button class="iconbtn" data-s="${i}" aria-label="唸出這句">♪</button></div>`).join('')}</div>
+    ${quiz ? '' : `<button class="btn primary gnext" id="gstart">開始考題（${t.qs.length} 題）</button>`}`;
+  $('#gb').onclick = () => gGo(quiz || { page: 'home' });
+  v.querySelectorAll('[data-s]').forEach(b => b.onclick = () => speak(t.ex[b.dataset.s][0]));
+  if(!quiz) $('#gstart').onclick = () => startQuiz(topicIds(t), { page: 'topic', id: t.id });
+}
+
+function startQuiz(ids, from, mix){
+  gGo({ page: 'quiz', from, mix: !!mix, i: 0, picked: -1, miss: [],
+    cards: ids.map(id => ({ id, order: shuffle([0, 1, 2, 3]) })) });   // 0 是正解，每次順序不同
+}
+function renderQuiz(v){
+  const g = gView, n = g.cards.length;
+  if(g.i >= n){
+    const topic = g.from.page === 'topic';
+    v.innerHTML = `<div class="empty"><div class="big">答對 ${n - g.miss.length} / ${n} 題</div>
+      <p>${g.miss.length ? '答錯的題目已經放進「錯題重練」，答對就會移除。' : '全部答對了！'}</p>
+      <div class="acts" style="justify-content:center;margin-top:18px">
+        ${g.miss.length ? '<button class="btn primary" id="gredo">重做答錯的題目</button>' : ''}
+        ${g.mix ? `<button class="btn${g.miss.length ? '' : ' primary'}" id="gagain">再來 10 題</button>` : ''}
+        ${topic ? '<button class="btn" id="gtopic">回去看重點</button>' : ''}
+        <button class="btn" id="ghome">所有文法</button></div></div>`;
+    if(g.miss.length) $('#gredo').onclick = () => startQuiz(g.miss, g.from, g.mix);
+    if(g.mix) $('#gagain').onclick = startMix;
+    if(topic) $('#gtopic').onclick = () => gGo(g.from);
+    $('#ghome').onclick = () => gGo({ page: 'home' });
+    return;
+  }
+  const { id, order } = g.cards[g.i], { t, q } = gIdx[id], done = g.picked >= 0;
+  const stem = esc(q.q).replace(/___/g, '<u>&nbsp;</u>');
+  v.innerHTML = `<button class="gback" id="gb">← 離開</button>
+    <div class="rev-top"><span>${g.i + 1} / ${n}</span><span class="rev-bar"><i style="width:${g.i / n * 100}%"></i></span></div>
+    <div class="gq" lang="en">${stem}</div>
+    ${order.map(k => `<button class="gopt${done ? (k === 0 ? ' ok' : k === g.picked ? ' bad' : ' dim') : ''}" data-k="${k}"${done ? ' disabled' : ''}>
+      <span>${esc(q.o[k])}</span>${done && k === 0 ? '<span>✓</span>' : done && k === g.picked ? '<span>✕</span>' : ''}</button>`).join('')}
+    ${done ? `<div class="gwhy" role="status"><b>${g.picked === 0 ? '答對了' : '答錯了'}</b>${esc(q.why)}
+      <button class="morebtn" id="gsee">看重點：${esc(t.title)}</button></div>
+      <button class="btn primary gnext" id="gnext">${g.i + 1 < n ? '下一題' : '看結果'}</button>` : ''}`;
+  $('#gb').onclick = () => gGo(g.from);
+  if(!done){
+    v.querySelectorAll('.gopt').forEach(b => b.onclick = () => {
+      g.picked = +b.dataset.k;
+      if(g.picked !== 0) g.miss.push(id);
+      gRecord(id, g.picked === 0);
+      renderQuiz(v);
+      $('#gnext').scrollIntoView({ block: 'nearest' });
+    });
+    return;
+  }
+  $('#gsee').onclick = () => gGo({ page: 'topic', id: t.id, back: g });
+  $('#gnext').onclick = () => { g.i++; g.picked = -1; renderQuiz(v); window.scrollTo(0, 0); };
+}
+
+/* 作答進度：先存手機，再合併到後台，手機電腦同步 */
+function gRecord(id, ok){
+  const p = gProg(), old = p[id] || [0, 0, 0, 0];
+  p[id] = [ok ? 1 : 0, old[1] + 1, old[2] + (ok ? 0 : 1), Date.now()];
+  store.set(GKEY(session.name), p);
+  const q = store.get(GPKEY(session.name), []);
+  if(!q.includes(id)) q.push(id);
+  store.set(GPKEY(session.name), q);
+  clearTimeout(gTimer); gTimer = setTimeout(flushGrammar, 5000);
+}
+function mergeGrammar(remote){
+  const p = gProg();
+  for(const id in remote || {}) if(!p[id] || remote[id][3] > p[id][3]) p[id] = remote[id];
+  store.set(GKEY(session.name), p);
+}
+let gFlushing = false;
+async function flushGrammar(){
+  if(!session || gFlushing) return;
+  const name = session.name, ids = store.get(GPKEY(name), []);
+  if(!ids.length) return;
+  gFlushing = true;
+  const p = gProg(), sent = {}; ids.forEach(id => { if(p[id]) sent[id] = p[id]; });
+  try{
+    const r = await api('grammar', { progress: sent });
+    if(session && session.name === name){
+      mergeGrammar(r.grammar);
+      const now = gProg();   // 傳送途中又作答的題目留著下次傳
+      store.set(GPKEY(name), store.get(GPKEY(name), []).filter(id => !sent[id] || now[id][3] !== sent[id][3]));
+    }
+  }catch(e){}   // 沒網路就留著，下次再傳
+  finally{ gFlushing = false; }
+}
+window.addEventListener('online', flushGrammar);
+
 /* ================= 我的 ================= */
 function renderMe(){
-  const c = boxCounts();
   $('#stats').innerHTML =
     `<div class="stat"><b>${words.length}</b><span>收錄單字</span></div>` +
-    `<div class="stat"><b>${reviewedToday()}</b><span>今天已複習${settings.dailyGoal ? '／' + settings.dailyGoal : ''}</span></div>` +
-    `<div class="stat"><b>${c[TOP]}</b><span>在第 8 格（每年）</span></div>`;
-  let t = '';
-  for(let b = 1; b <= TOP; b++){
-    t += `<tr><td>${boxName(b)}（每 ${BOXLABEL[b - 1]}）</td><td>${c[b]}</td></tr>`;
-  }
-  $('#boxtable').innerHTML = t;
+    `<div class="stat"><b>${reviewedToday()}${settings.dailyGoal ? ' / ' + settings.dailyGoal : ''}</b><span>今天已複習</span></div>`;
+  $('#installblock').hidden = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;   // 已經裝好就不用再教
   $('#meline').textContent = '目前登入：' + session.name;
   if(document.activeElement !== $('#mygoal')) $('#mygoal').value = settings.goal || '';
   const sel = $('#mydaily'), v = String(settings.dailyGoal);
@@ -1199,7 +1385,7 @@ $('#installbtn').onclick = async () => { if(!deferred) return; deferred.prompt()
 
 /* 回到前景時重新同步（例如另一台裝置剛加了字） */
 document.addEventListener('visibilitychange', () => {
-  if(document.visibilityState === 'visible' && session){ flushQueue().then(refresh).then(flushAdds); }
+  if(document.visibilityState === 'visible' && session){ flushQueue().then(refresh).then(flushAdds).then(flushGrammar); }
 });
 
 /* ================= 啟動 ================= */
